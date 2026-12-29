@@ -82,6 +82,9 @@ describe("console stylesheet", () => {
           if (Number(scaled[1]) < 20) offenders.push(`${file}: font-size ${value}`);
           continue;
         }
+        // A size that adapts to the room it has, with a floor in units.
+        const fluid = /^clamp\(calc\(var\(--u\) \* (\d+(?:\.\d+)?)\), var\(--cx-[\w-]+\), .+\)$/.exec(value);
+        if (fluid && Number(fluid[1]) >= 20) continue;
         offenders.push(`${file}: font-size ${value}`);
       }
     }

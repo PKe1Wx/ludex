@@ -1681,7 +1681,7 @@
   font-family: var(--font-display);
   /* Two lines of title and the eyebrow always fit in the hero. */
   --cx-hero-title-fit: calc((var(--cx-hero-h) - var(--u) * 64) / 1.96);
-  font-size: min(var(--cx-hero), var(--cx-hero-title-fit));
+  font-size: clamp(calc(var(--u) * 40), var(--cx-hero-title-fit), var(--cx-hero));
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 0.98;
@@ -1691,7 +1691,7 @@
 }
 .cx-hero-title[data-long="true"] {
   max-width: 22ch;
-  font-size: min(calc(var(--u) * 64), var(--cx-hero-title-fit));
+  font-size: clamp(calc(var(--u) * 40), var(--cx-hero-title-fit), calc(var(--u) * 64));
 }
 .cx-hero-actions {
   display: flex;
