@@ -1653,7 +1653,15 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: calc(var(--u) * 16);
-  height: calc(var(--u) * 356);
+  /* The rail under the ring always fits between the hero and the legend. On
+     a large UI scale with a wide safe area the hero is what gives way: its
+     title shrinks, then its lower lines drop, before a poster is cut. */
+  --cx-hero-h: clamp(
+    calc(var(--u) * 132),
+    calc(100vh - 2 * var(--safe-y) - var(--cx-legend-h) - var(--u) * 548),
+    calc(var(--u) * 356)
+  );
+  height: var(--cx-hero-h);
   padding: 0 var(--safe-x) calc(var(--u) * 24);
 }
 .cx-hero-eyebrow {
@@ -1671,7 +1679,9 @@
   max-width: 16ch;
   overflow: hidden;
   font-family: var(--font-display);
-  font-size: var(--cx-hero);
+  /* Two lines of title and the eyebrow always fit in the hero. */
+  --cx-hero-title-fit: calc((var(--cx-hero-h) - var(--u) * 64) / 1.96);
+  font-size: min(var(--cx-hero), var(--cx-hero-title-fit));
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 0.98;
@@ -1681,7 +1691,7 @@
 }
 .cx-hero-title[data-long="true"] {
   max-width: 22ch;
-  font-size: calc(var(--u) * 64);
+  font-size: min(calc(var(--u) * 64), var(--cx-hero-title-fit));
 }
 .cx-hero-actions {
   display: flex;
@@ -1695,8 +1705,18 @@
 .cx-hero-copy {
   animation: cx-hero-in var(--cx-move) var(--cx-ease) both;
   display: flex;
-  flex-direction: column;
-  gap: calc(var(--u) * 16);
+  /* A line that does not fit wraps into a second column, which is clipped:
+     the meta line and the tags leave whole, never cut in half. */
+  flex-flow: column wrap;
+  align-content: flex-start;
+  flex: 0 1 auto;
+  gap: calc(var(--u) * 16) var(--safe-x);
+  min-height: 0;
+  overflow: hidden;
+}
+.cx-hero-copy > * {
+  flex: none;
+  width: 100%;
 }
 @keyframes cx-hero-in {
   from {

@@ -172,7 +172,7 @@ function Hero({ focus, running }: { focus: Focus | null; running: boolean }) {
         </h1>
         <MetaLine
           items={[
-            formatYear(game.releaseDate) || null,
+            game.releaseDate ? formatYear(game.releaseDate) : null,
             game.genres?.slice(0, 2).join(", "),
             played ? t("{time} played", { time: played }) : null,
             last ? t("Last played {when}", { when: last }) : null,
