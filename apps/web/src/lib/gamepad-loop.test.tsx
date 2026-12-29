@@ -111,4 +111,40 @@ describe("gamepad loop", () => {
     expect(calls.length).toBeGreaterThan(2);
     expect(calls.slice(1).every((call) => call.action === "right" && call.repeated === true)).toBe(true);
   });
+
+  it("ignores a button that is already held when the loop starts", () => {
+    const { pad, set } = makePad();
+    Object.defineProperty(navigator, "getGamepads", { configurable: true, value: () => [pad] });
+    // A is still down from the press that caused this mount.
+    set(0, true);
+    const calls: Call[] = [];
+    render(<Probe onAction={(action, _source, repeated) => calls.push({ action, repeated })} />);
+    tick();
+    tick();
+    tick(600);
+    expect(calls).toEqual([]);
+
+    // Released and pressed again: now it is a press for this screen.
+    set(0, false);
+    tick();
+    set(0, true);
+    tick();
+    expect(calls).toEqual([{ action: "confirm", repeated: false }]);
+  });
+
+  it("still acts on the press that reveals a pad after the loop started", () => {
+    const { pad, set } = makePad();
+    let visible = false;
+    Object.defineProperty(navigator, "getGamepads", { configurable: true, value: () => (visible ? [pad] : []) });
+    const calls: Call[] = [];
+    render(<Probe onAction={(action, _source, repeated) => calls.push({ action, repeated })} />);
+    tick();
+    tick();
+    // Browsers expose a pad only once one of its buttons is pressed.
+    set(0, true);
+    visible = true;
+    tick();
+    tick();
+    expect(calls).toEqual([{ action: "confirm", repeated: false }]);
+  });
 });

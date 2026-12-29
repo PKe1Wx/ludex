@@ -30,6 +30,9 @@ function step(framesToRun = 2) {
 }
 
 function press(button: number, down: boolean) {
+  // The loop has been polling since mount: a press lands between two frames,
+  // never before the first one (a button already down at mount is ignored).
+  step(1);
   pad.timestamp += 1;
   pad.buttons[button] = { pressed: down, value: down ? 1 : 0 };
 }

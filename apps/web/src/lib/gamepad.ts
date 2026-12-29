@@ -411,8 +411,15 @@ export function useGamepad(
       }
     };
 
+    // A button that is already down when this loop starts was pressed for
+    // whatever was on screen before (the tree remounts on a language change,
+    // a screen mounts on a press). It must be released before it counts here.
+    let primed = false;
+
     const step = (now: number) => {
       if (disposed) return;
+      const starting = !primed;
+      primed = true;
       const pad = syncPad();
       activePad = pad;
       if (appliedResolveTick !== resolveTickRef.current) {
@@ -446,12 +453,12 @@ export function useGamepad(
       const presses = readPadPresses(profile, pad);
       const pressed = new Set<GamepadAction>(presses.map((press) => press.action));
       const sourceFor = new Map(presses.map((press) => [press.action, press.source]));
-      const backEdge = pressed.has("back") && !repeat.pressed.has("back");
-      if (modal) walkModal(presses);
+      const backEdge = !starting && pressed.has("back") && !repeat.pressed.has("back");
+      if (modal && !starting) walkModal(presses);
       // The tracker replaces its held set below; what was held before this
       // frame is what tells a repeat from a first press.
       const held = repeat.pressed;
-      const actions = collectRepeatActions(repeat, pressed, now, modal);
+      const actions = collectRepeatActions(repeat, pressed, now, modal || starting);
       if (modal && backEdge) {
         // A controller-only player opened the dialog with X; B dismisses it the
         // same way Escape would. Nothing else reaches the screen while open.
