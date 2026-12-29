@@ -165,6 +165,11 @@ export function revealFocus(target: HTMLElement | null, options: RevealOptions =
   if (!doc) return false;
   const allowance = options.padding ?? RING_ALLOWANCE;
 
+  // The Console scrolls by translating a track inside `overflow: hidden`
+  // viewports and reveals the ring itself on focus. `scrollIntoView` would
+  // scroll those viewports natively, on top of the transform.
+  if (target.closest?.("[data-cx-root]")) return false;
+
   // Fast path: the spec's nearest-edge scroll, which already honours
   // `scroll-padding` and leaves a visible row untouched.
   target.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "auto" });

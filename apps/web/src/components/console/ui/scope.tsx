@@ -486,9 +486,17 @@ export function Scroller({
       setTrackPosition(track, trackPosition(track) + delta);
     };
     viewport.addEventListener("wheel", onWheel, { passive: true });
+    // The viewport is `overflow: hidden`, which the browser can still scroll
+    // on its own (a focus it reveals, find-in-page). Only the track moves.
+    const onScroll = () => {
+      if (viewport.scrollTop !== 0) viewport.scrollTop = 0;
+      if (viewport.scrollLeft !== 0) viewport.scrollLeft = 0;
+    };
+    viewport.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       observer?.disconnect();
       viewport.removeEventListener("wheel", onWheel);
+      viewport.removeEventListener("scroll", onScroll);
     };
   }, [axis]);
 

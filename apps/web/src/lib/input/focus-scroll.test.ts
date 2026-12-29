@@ -172,6 +172,19 @@ describe("revealFocus", () => {
     expect(spy).toHaveBeenCalledWith({ block: "nearest", inline: "nearest", behavior: "auto" });
   });
 
+  it("never scrolls a Console viewport: its scrollers are translated tracks", () => {
+    const container = scroller();
+    container.setAttribute("data-cx-root", "true");
+    layout(container, { top: 206, bottom: 570 }, { height: 364, scrollHeight: 626 });
+    const target = row(container, { top: 739, bottom: 824 });
+    const spy = vi.fn();
+    target.scrollIntoView = spy;
+
+    expect(revealFocus(target)).toBe(false);
+    expect(spy).not.toHaveBeenCalled();
+    expect(container.scrollTop).toBe(0);
+  });
+
   it("refuses a detached node", () => {
     const target = document.createElement("button");
     expect(revealFocus(target)).toBe(false);
