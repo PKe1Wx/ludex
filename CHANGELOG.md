@@ -6,6 +6,35 @@ All notable changes to Ludex are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+
+- **Console mode rewritten from scratch** (`/console/*`), in the spirit of the
+  PS5 home and Steam Big Picture. The whole UI layer under
+  `apps/web/src/components/console/` is new; APIs, stores, data hooks, Tauri
+  commands, auth and business logic are reused unchanged, and the desktop mode
+  is untouched.
+  - Spatial navigation over real DOM focus: one ring (scale + ring + glow),
+    D-pad/stick with natural repeat, A confirms, B always returns exactly
+    where you were (screens stay mounted in a stack), LB/RB switch tabs,
+    LT/RT page, Y searches, Start opens the power menu. Arrows, Enter, Esc and
+    letter keys mirror every button, and the legend at the bottom is generated
+    from what the buttons do on the surface that owns the pad.
+  - Screens: Home (continue, installed, favourites, updates, one-press
+    resume), Library (filters, sorts, search with an on-screen keyboard,
+    collections), Game page (play, install, update, uninstall, info, saves and
+    data, options, controller profile, properties), Downloads, Notifications
+    and activity, Settings (General, Display, Audio, Controllers, Library,
+    Home, Downloads, System), power menu, and gamepad-only first launch,
+    pairing and sign-in.
+  - Built for a TV at three metres: every size derives from one 1920×1080
+    unit, nothing is set below 20 units, the safe area is honoured everywhere,
+    and artwork fills the screen under bounded scrims that keep text at 7:1.
+  - Built for WebKitGTK and WebView2: only `transform` and `opacity` animate,
+    scrolling is a transform, and there is no `backdrop-filter` or blur.
+    These rules are enforced by tests.
+  - Controller-first logic the desktop settings share moved to
+    `apps/web/src/lib/console/` and `apps/web/src/lib/input/`.
+
 ### Added
 
 - Web-only sign-in for self-hosted servers: the desktop app no longer shows a

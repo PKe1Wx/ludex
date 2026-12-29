@@ -5,7 +5,7 @@ import { api, tokenStore } from "@/lib/api";
 import { formatBytes, formatPercent, formatSpeed } from "@/lib/format";
 import { errorMessage } from "@/lib/http";
 import { isNative, native } from "@/lib/native";
-import { useInputScope } from "@/components/console/input/input-provider";
+import { useInputScope } from "@/lib/input/input-provider";
 import { applyGamepadFocus, moveTargetIndex, type MoveAction } from "@/lib/gamepad-core";
 import { useControllerProfile } from "@/lib/use-controller-profile";
 import { jobProgressPercent } from "@/lib/install-phase";
