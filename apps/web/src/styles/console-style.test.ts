@@ -60,8 +60,11 @@ describe("console stylesheet", () => {
 
   it("derives the unit from a 1920×1080 frame, the UI scale and nothing else", () => {
     expect(base).toContain("--u: calc(min(100vw / 1920, 100vh / 1080) * var(--cx-scale));");
-    expect(base).toContain("--safe-x: calc(100vw * var(--cx-safe) / 100);");
-    expect(base).toContain("--safe-y: calc(100vh * var(--cx-safe) / 100);");
+    expect(base).toContain("--cx-band-x: calc(100vw * var(--cx-safe) / 100);");
+    expect(base).toContain("--cx-band-y: calc(100vh * var(--cx-safe) / 100);");
+    // Content starts inside the band, with room for a focused tile to grow.
+    expect(base).toContain("--safe-x: calc(var(--cx-band-x) + var(--u) * 20);");
+    expect(base).toContain("--safe-y: var(--cx-band-y);");
   });
 
   it("keeps the ten-foot type scale ordered above its floor", () => {

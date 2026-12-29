@@ -127,9 +127,12 @@ Cancel. Overlays never set `aria-modal` (the pad loop stands down for
    so 720p, 1080p and 4K show the same composition.
 2. **Readable at 3 m.** Meta 24u, body 28u, lead 32u, title 40u, page title
    56u, hero 88u. Nothing below 20u.
-3. **Safe area.** `--safe-x` / `--safe-y` (5, 7 or 9 % of the screen) inset
-   every screen; rails bleed to the glass and keep their first tile on the
-   margin. The first-launch step shows corner marks on the exact edge.
+3. **Safe area.** The band the TV is trusted to show is 5, 7 or 9 % in from
+   each edge (`--cx-band-x` / `--cx-band-y`). `--safe-x` / `--safe-y` inset
+   every screen; sideways content starts 20 units inside the band, so a
+   focused tile that grows 8 % under its ring, and its caption, stay in the
+   band. Rails bleed to the glass and keep their first tile on the margin.
+   The first-launch step shows corner marks on the exact edge of the band.
 4. **Compositor-only motion.** Only `transform` and `opacity` transition or
    animate. No `backdrop-filter`, no blur, no animated shadow: the focus glow
    is a static shadow on a pseudo-element whose opacity fades. This is what

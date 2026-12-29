@@ -20,8 +20,13 @@
   --cx-scale: 1;
   --cx-safe: 5;
   --u: calc(min(100vw / 1920, 100vh / 1080) * var(--cx-scale));
-  --safe-x: calc(100vw * var(--cx-safe) / 100);
-  --safe-y: calc(100vh * var(--cx-safe) / 100);
+  /* The band the TV is trusted to show, and where content starts. Content
+     keeps 20 units clear of the band's sides: a focused tile grows 8 % and
+     wears a ring, and neither may be cut by an overscanning set. */
+  --cx-band-x: calc(100vw * var(--cx-safe) / 100);
+  --cx-band-y: calc(100vh * var(--cx-safe) / 100);
+  --safe-x: calc(var(--cx-band-x) + var(--u) * 20);
+  --safe-y: var(--cx-band-y);
 
   --cx-meta: calc(var(--u) * 24);
   --cx-body: calc(var(--u) * 28);
@@ -1529,7 +1534,7 @@
 /* Four marks sitting exactly on the safe-area edge. */
 .cx-safe-guide {
   position: absolute;
-  inset: var(--safe-y) var(--safe-x);
+  inset: var(--cx-band-y) var(--cx-band-x);
   pointer-events: none;
 }
 .cx-safe-guide > span {
@@ -1739,5 +1744,5 @@
 /* While the corner marks are on screen, the legend stays clear of the bottom-right one. */
 .cx-root[data-cx-gate="first-run"] .cx-legend,
 .cx-root:has(.cx-safe-guide) .cx-legend {
-  right: calc(var(--safe-x) + var(--u) * 88);
+  right: calc(var(--cx-band-x) + var(--u) * 88);
 }
