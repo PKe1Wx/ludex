@@ -1,77 +1,77 @@
 {
   "en": {
-    "translated": 5005,
-    "total": 5005,
+    "translated": 5495,
+    "total": 5495,
     "percent": 100
   },
   "fr": {
-    "translated": 5005,
-    "total": 5005,
+    "translated": 5495,
+    "total": 5495,
     "percent": 100
   },
   "zh-CN": {
-    "translated": 4760,
-    "total": 5005,
-    "percent": 95.1
+    "translated": 5252,
+    "total": 5495,
+    "percent": 95.6
   },
   "ru": {
-    "translated": 4760,
-    "total": 5005,
-    "percent": 95.1
+    "translated": 5252,
+    "total": 5495,
+    "percent": 95.6
   },
   "es": {
-    "translated": 4760,
-    "total": 5005,
-    "percent": 95.1
+    "translated": 5252,
+    "total": 5495,
+    "percent": 95.6
   },
   "pt-BR": {
-    "translated": 4760,
-    "total": 5005,
-    "percent": 95.1
+    "translated": 5252,
+    "total": 5495,
+    "percent": 95.6
   },
   "de": {
-    "translated": 4760,
-    "total": 5005,
-    "percent": 95.1
+    "translated": 5252,
+    "total": 5495,
+    "percent": 95.6
   },
   "ja": {
-    "translated": 4760,
-    "total": 5005,
-    "percent": 95.1
+    "translated": 5252,
+    "total": 5495,
+    "percent": 95.6
   },
   "ko": {
-    "translated": 4759,
-    "total": 5005,
-    "percent": 95.1
+    "translated": 5251,
+    "total": 5495,
+    "percent": 95.6
   },
   "pl": {
-    "translated": 4760,
-    "total": 5005,
-    "percent": 95.1
+    "translated": 5252,
+    "total": 5495,
+    "percent": 95.6
   },
   "tr": {
-    "translated": 4760,
-    "total": 5005,
-    "percent": 95.1
+    "translated": 5252,
+    "total": 5495,
+    "percent": 95.6
   },
   "it": {
-    "translated": 4125,
-    "total": 5005,
-    "percent": 82.4
+    "translated": 4049,
+    "total": 5495,
+    "percent": 73.7
   },
   "nl": {
     "translated": 0,
-    "total": 5005,
+    "total": 5495,
     "percent": 0
   },
   "uk": {
     "translated": 0,
-    "total": 5005,
+    "total": 5495,
     "percent": 0
   },
   "ar": {
     "translated": 264,
-    "total": 5005,
-    "percent": 5.3
+    "total": 5495,
+    "percent": 4.8
   }
 }
