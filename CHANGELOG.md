@@ -6,6 +6,8 @@ All notable changes to Ludex are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-29
+
 ### Changed
 
 - **Console mode rewritten from scratch** (`/console/*`), in the spirit of the
