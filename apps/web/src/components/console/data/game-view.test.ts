@@ -37,11 +37,12 @@ describe("game tabs", () => {
     expect(gameTabs("rom")).toEqual(["overview", "saves", "controller", "properties"]);
   });
 
-  it("wraps around on the bumpers", () => {
+  it("steps on the bumpers and stops at both ends, like the shell tabs", () => {
     const tabs = gameTabs(undefined);
     expect(stepGameTab(tabs, "overview", 1)).toBe("saves");
-    expect(stepGameTab(tabs, "overview", -1)).toBe("properties");
-    expect(stepGameTab(tabs, "properties", 1)).toBe("overview");
+    expect(stepGameTab(tabs, "overview", -1)).toBe("overview");
+    expect(stepGameTab(tabs, "properties", 1)).toBe("properties");
+    expect(stepGameTab(tabs, "properties", -1)).toBe("controller");
   });
 });
 

@@ -35,11 +35,11 @@ export function gameTabLabel(id: GameTabId): string {
   }
 }
 
-/** The neighbour of `current`; the strip wraps like the Console's own tabs. */
+/** The neighbour of `current`; the strip stops at both ends, like the Console's own tabs. */
 export function stepGameTab(tabs: readonly GameTabId[], current: GameTabId, delta: -1 | 1): GameTabId {
   if (tabs.length === 0) return current;
   const at = Math.max(0, tabs.indexOf(current));
-  return tabs[(at + delta + tabs.length) % tabs.length] ?? current;
+  return tabs[Math.min(tabs.length - 1, Math.max(0, at + delta))] ?? current;
 }
 
 /* --------------------------------- meta ----------------------------------- */
