@@ -194,7 +194,10 @@ static MAIN_FOCUS: AtomicU8 = AtomicU8::new(FOCUS_UNKNOWN);
 /// Called from the window event hook: the main window gained or lost focus.
 pub fn note_window_focus(label: &str, focused: bool) {
     if label == MAIN_LABEL {
-        MAIN_FOCUS.store(if focused { FOCUS_YES } else { FOCUS_NO }, Ordering::Relaxed);
+        MAIN_FOCUS.store(
+            if focused { FOCUS_YES } else { FOCUS_NO },
+            Ordering::Relaxed,
+        );
     }
 }
 
@@ -301,8 +304,8 @@ impl PadFeed {
         }
         self.dirty = false;
         let state = app.state::<AppState>();
-        let overlay_window_open = state.overlay.is_open()
-            && state.overlay.presentation() == OverlayPresentation::Window;
+        let overlay_window_open =
+            state.overlay.is_open() && state.overlay.presentation() == OverlayPresentation::Window;
         let target = frame_target(overlay_window_open, main_focused(app));
         let frame = PadFrame {
             target: target.to_string(),
@@ -387,7 +390,10 @@ mod tests {
         raw.buttons[6] = 0.42;
         raw.trigger_axes = (-1.0, 0.8);
         let (buttons, _) = standard_layout(&raw);
-        assert_eq!(buttons[6], 0.42, "the button value wins over a resting axis");
+        assert_eq!(
+            buttons[6], 0.42,
+            "the button value wins over a resting axis"
+        );
         assert_eq!(buttons[7], 0.8, "a trigger that only reports as an axis");
     }
 
@@ -421,7 +427,10 @@ mod tests {
             browser_style_id("Xbox Wireless Controller", Some(0x045e), Some(0x0b13)),
             "Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b13)"
         );
-        assert_eq!(browser_style_id("  ", None, None), "Controller (STANDARD GAMEPAD)");
+        assert_eq!(
+            browser_style_id("  ", None, None),
+            "Controller (STANDARD GAMEPAD)"
+        );
     }
 
     #[test]

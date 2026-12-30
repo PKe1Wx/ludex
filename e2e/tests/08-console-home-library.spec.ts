@@ -40,13 +40,13 @@ async function libraryTotal(request: APIRequestContext, query = ""): Promise<num
   return ((await response.json()) as { total: number }).total;
 }
 
-async function asDesktop(page: Page, request: APIRequestContext, installed: number) {
+async function asDesktop(page: Page, request: APIRequestContext, installed: number, holdLaunch = true) {
   const games = await shelfGames(request, FAVOURITES.prefix);
   const bridge = await installNativeBridge(page, {
     serverUrl: process.env.LUDEX_E2E_BASE_URL ?? "",
     token: process.env.LUDEX_E2E_TOKEN ?? "",
     installed: games.slice(0, installed).map((game) => ({ gameId: game.id, title: game.title })),
-    holdLaunch: true,
+    holdLaunch,
   });
   return { bridge, games };
 }
@@ -152,6 +152,106 @@ test.describe("console home, library and game", () => {
     await pad.tap("b");
     await expectSurface(page, "home");
     expect(await page.evaluate(() => document.activeElement?.classList.contains("cx-tile-more"))).toBe(true);
+
+    errors.assertClean();
+  });
+
+  test("a launch that starts: the plate stays until the game is on screen", async ({ page, request }) => {
+    test.setTimeout(60_000);
+    const errors = watchConsole(page);
+    const { bridge, games } = await asDesktop(page, request, 2, false);
+    const pad = await bootConsole(page);
+    await expectSurface(page, "home");
+    expect((await ring(page)).gameId).toBe(games[0].id);
+
+    // A: `launch_game` answers at once (the process exists). The game has not
+    // drawn anything yet, so the plate must not leave.
+    await pad.tap("a");
+    const plate = page.getByTestId("launch-plate");
+    await expect(plate).toHaveAttribute("data-status", "starting");
+    await expect(plate).toContainText(`Starting ${games[0].title}`);
+    await expect(plate).toContainText("Waiting for the game to appear");
+    await expectLegend(page, {});
+    // Well past the old 900 ms: still there, and it still owns the pad.
+    await page.waitForTimeout(3_500);
+    await expect(plate).toHaveAttribute("data-status", "starting");
+    for (const button of ["a", "b", "start"] as const) await pad.tap(button);
+    await expect(plate).toHaveAttribute("data-status", "starting");
+    expect(await bridge.callCount("launch_game")).toBe(1);
+    await expect(page.getByTestId("power-menu")).toHaveCount(0);
+
+    // A report about another game changes nothing.
+    await bridge.emit("game://focus", { gameId: games[1].id, sessionId: "other", focused: true, window: "1" });
+    await page.waitForTimeout(1_200);
+    await expect(plate).toHaveAttribute("data-status", "starting");
+
+    // The desktop app put the game's window in the foreground: the plate leaves.
+    await bridge.emit("game://focus", { gameId: games[0].id, sessionId: "e2e-session", focused: true, window: "42" });
+    await expect(plate).toHaveCount(0, { timeout: 5_000 });
+    await waitForRing(page);
+    expect((await ring(page)).gameId, "the ring is back on the game that was started").toBe(games[0].id);
+
+    errors.assertClean();
+  });
+
+  test("the desktop app's own reading of the pad drives the Console: d-pad and triggers", async ({ page, request }) => {
+    test.setTimeout(60_000);
+    const errors = watchConsole(page);
+    const { bridge, games } = await asDesktop(page, request, 3);
+    await bootConsole(page);
+    await expectSurface(page, "home");
+    expect((await ring(page)).gameId).toBe(games[0].id);
+
+    // The web view's pad reports no d-pad and no trigger (the fake pad is
+    // idle). The desktop app reads them itself and says so in `pad://state`.
+    const frame = (pressed: number[], target = "main") => {
+      const buttons = Array.from({ length: 17 }, (_, index) => (pressed.includes(index) ? 1 : 0));
+      return { target, pads: [{ index: 0, id: "Pad (STANDARD GAMEPAD)", buttons, axes: [0, 0, 0, 0] }] };
+    };
+    const tap = async (button: number, target = "main") => {
+      await bridge.emit("pad://state", frame([button], target));
+      await page.waitForTimeout(90);
+      await bridge.emit("pad://state", frame([], target));
+      await page.waitForTimeout(160);
+    };
+
+    // D-pad right, then left: the ring moves along the rail and comes back.
+    await tap(15);
+    expect((await ring(page)).gameId).toBe(games[1].id);
+    await tap(14);
+    expect((await ring(page)).gameId).toBe(games[0].id);
+
+    // A frame addressed to the floating overlay is not this window's to act on.
+    await tap(15, "overlay");
+    expect((await ring(page)).gameId).toBe(games[0].id);
+
+    // The right bumper, read the same way: the Library, ring on its first tile.
+    await tap(5);
+    await expectSurface(page, "library");
+    await waitForRing(page);
+    expect(await place(page)).toMatchObject({ row: 0, column: 0 });
+
+    // D-pad down and up walk the grid.
+    await tap(13);
+    expect((await place(page)).row).toBe(1);
+    await tap(12);
+    expect((await place(page)).row).toBe(0);
+
+    // The triggers page the grid: right trigger down, left trigger back up.
+    await tap(7);
+    expect((await place(page)).row, "RT moves more than one row").toBeGreaterThan(1);
+    await tap(6);
+    expect((await place(page)).row).toBe(0);
+
+    // An analog trigger that is only half pulled still counts as pulled.
+    await bridge.emit("pad://state", {
+      target: "main",
+      pads: [{ index: 0, id: "Pad (STANDARD GAMEPAD)", buttons: Array.from({ length: 17 }, (_, index) => (index === 7 ? 0.7 : 0)), axes: [0, 0, 0, 0] }],
+    });
+    await page.waitForTimeout(90);
+    await bridge.emit("pad://state", frame([]));
+    await page.waitForTimeout(160);
+    expect((await place(page)).row).toBeGreaterThan(1);
 
     errors.assertClean();
   });

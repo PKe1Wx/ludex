@@ -5106,6 +5106,7 @@
   "Starts from the account profile and opens deadzone, sensitivity and trigger settings for this game only.": "アカウントプロファイルを元に、このゲーム専用のデッドゾーン、感度、トリガーの設定を開きます。",
   "Stay awake after activity": "アクティビティ後もスリープしない",
   "Still starting {title}…": "{title} をまだ起動中…",
+  "Waiting for the game to appear": "ゲームの表示を待っています",
   "Stream install": "ストリームインストール",
   "Switch server": "サーバーを切り替え",
   "Switching…": "切り替え中…",
