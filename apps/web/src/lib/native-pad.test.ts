@@ -5,6 +5,7 @@ import {
   applyNativePadFrame,
   connectedPads,
   mergePads,
+  nativePadWithheld,
   nativeWindowBlurred,
   nativeWindowLabel,
   resetNativePads,
@@ -104,6 +105,42 @@ describe("native pad frames", () => {
     expect(connectedPads()[0]?.buttons[12]?.pressed).toBe(true);
     // The overlay took the pad: this window must see every button released.
     applyNativePadFrame({ target: "overlay", pads: [nativePad({ buttons: pressed({ 12: 1 }) })] }, "main");
+    expect(connectedPads()).toEqual([]);
+  });
+
+  it("lets the desktop app decide who owns the pad, and falls back to the focus", () => {
+    // Nothing said yet: the window's own focus decides.
+    expect(nativePadWithheld()).toBe(false);
+    setNativeWindowBlurred(true);
+    expect(nativePadWithheld()).toBe(true);
+    setNativeWindowBlurred(false);
+
+    // The floating overlay took the pad: the main window stands down even
+    // though it still looks focused.
+    applyNativePadFrame({ target: "overlay", pads: [nativePad()] }, "main");
+    expect(nativePadWithheld()).toBe(true);
+
+    // Nobody named (a game is being played): back to the focus.
+    applyNativePadFrame({ target: "", pads: [] }, "main");
+    expect(nativePadWithheld()).toBe(false);
+    setNativeWindowBlurred(true);
+    expect(nativePadWithheld()).toBe(true);
+  });
+
+  it("keeps the overlay usable when the game never gives the focus away", () => {
+    // The overlay window is shown over a game and is not focused.
+    setNativeWindowBlurred(true);
+    applyNativePadFrame({ target: "overlay", pads: [nativePad({ buttons: pressed({ 13: 1 }) })] }, "overlay");
+    expect(nativePadWithheld()).toBe(false);
+    expect(connectedPads()[0]?.buttons[13]?.pressed).toBe(true);
+    // A late blur report does not take the pad away from it.
+    setNativeWindowBlurred(false);
+    setNativeWindowBlurred(true);
+    expect(connectedPads()[0]?.buttons[13]?.pressed).toBe(true);
+
+    // The overlay closed: the frames go elsewhere and the hidden window is deaf.
+    applyNativePadFrame({ target: "", pads: [] }, "overlay");
+    expect(nativePadWithheld()).toBe(true);
     expect(connectedPads()).toEqual([]);
   });
 

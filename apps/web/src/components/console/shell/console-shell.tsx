@@ -14,6 +14,7 @@ import { useConsoleAudio } from "@/lib/console/use-console-audio";
 import { useBigPicturePrefs } from "@/lib/console/use-controller-prefs";
 import { useConsoleRoom } from "@/lib/console/use-console-room";
 import { useConsoleSession } from "@/lib/console/use-console-session";
+import { OverlayHost } from "@/components/overlay/overlay-host";
 import { useToast } from "@/state/toasts";
 import { soundEnabled, soundReduced } from "@/theme/console-room";
 import { ConsoleProvider, ScreenActiveProvider, type ConsoleApi, type ConsoleNav } from "../core/context";
@@ -294,6 +295,12 @@ export function ConsoleShell({ renderScreen }: ConsoleShellProps) {
         <VolumeOsd osd={audio.osd} />
         <Legend />
       </div>
+      {/* The in-game overlay, when its gesture is made while the Console
+          itself has the focus. Over a game it is a window of its own; here it
+          is drawn in place, and without it the desktop app would count an
+          overlay as open that nothing drew. Outside the Console root so the
+          Console's own scale and `inert` do not apply to it. */}
+      <OverlayHost preview={false} />
     </ConsoleProvider>
   );
 }

@@ -123,6 +123,9 @@ export function mergePads(
 
 let latest: readonly NativePad[] | null = null;
 let latestAt = 0;
+/** The window the desktop app last addressed; null until it says anything. */
+let feedTarget: string | null = null;
+let windowLabel: string | null = null;
 let windowBlurred = false;
 let started = false;
 const listeners = new Set<() => void>();
@@ -135,6 +138,8 @@ export function nativeWindowLabel(search?: string): "main" | "overlay" {
 
 /** Applies one frame from the desktop app. Exported for tests. */
 export function applyNativePadFrame(frame: NativePadFrame, label = nativeWindowLabel()): void {
+  feedTarget = frame.target;
+  windowLabel = label;
   // A frame for another window means this one lost the pad: release everything.
   latest = frame.target === label && frame.pads.length > 0 ? frame.pads : null;
   latestAt = typeof performance === "undefined" ? 0 : performance.now();
@@ -145,16 +150,36 @@ export function applyNativePadFrame(frame: NativePadFrame, label = nativeWindowL
 export function setNativeWindowBlurred(blurred: boolean): void {
   if (windowBlurred === blurred) return;
   windowBlurred = blurred;
-  if (blurred) latest = null;
+  // What was read while focused is no longer ours. The exception is the
+  // floating overlay while the desktop app addresses it: it is drawn over a
+  // game and may never be focused at all.
+  const addressedOverlay = windowLabel === "overlay" && feedTarget === "overlay";
+  if (blurred && !addressedOverlay) latest = null;
   for (const listener of listeners) listener();
 }
 
 /**
  * True while another window (a game, the floating overlay) has the system
- * focus. The pad then belongs to that window: this one must not navigate.
- * Always false in a browser tab, where the browser already withholds the pad.
+ * focus. Always false in a browser tab.
  */
 export function nativeWindowBlurred(): boolean {
+  return windowBlurred;
+}
+
+/**
+ * True while the pad belongs to another window, so this one must not navigate.
+ *
+ * The desktop app names the one window that may act on the pad. When it names
+ * this window, the pad is ours whatever the focus says: the floating overlay
+ * is drawn over a game that may never give the focus away. When it names
+ * another window, the pad is not ours even if this one still looks focused.
+ * When it names nobody, or has not spoken at all, the window's own focus
+ * decides, so a missed report can never leave the pad dead.
+ *
+ * Always false in a browser tab, where the browser already withholds the pad.
+ */
+export function nativePadWithheld(): boolean {
+  if (feedTarget !== null && feedTarget !== "") return feedTarget !== windowLabel;
   return windowBlurred;
 }
 
@@ -198,6 +223,8 @@ export function connectedPads(): PadLike[] {
 /** Test hook: forget everything the desktop app said. */
 export function resetNativePads(): void {
   latest = null;
+  feedTarget = null;
+  windowLabel = null;
   latestAt = 0;
   windowBlurred = false;
 }

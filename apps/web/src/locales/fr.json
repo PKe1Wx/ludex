@@ -675,7 +675,7 @@
   "Controller profile imported": "Profil de manette importé",
   "Controller profile reset": "Profil de manette réinitialisé",
   "Controller profile saved": "Profil de manette enregistré",
-  "Controller triggers need Windows or Linux. Use the keyboard shortcut.": "Les gestes à la manette nécessitent Windows ou Linux. Utilisez le raccourci clavier.",
+  "Controller triggers are not available on this platform. Use the keyboard shortcut.": "Les gestes à la manette ne sont pas disponibles sur cette plateforme. Utilisez le raccourci clavier.",
   "Controllers": "Manettes",
   "Controllers and Console mode": "Manettes et mode Console",
   "Copied": "Copié",

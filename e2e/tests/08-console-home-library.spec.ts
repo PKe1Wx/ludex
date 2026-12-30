@@ -224,6 +224,9 @@ test.describe("console home, library and game", () => {
     // A frame addressed to the floating overlay is not this window's to act on.
     await tap(15, "overlay");
     expect((await ring(page)).gameId).toBe(games[0].id);
+    // The pad comes back to this window with nothing held.
+    await bridge.emit("pad://state", frame([]));
+    await page.waitForTimeout(160);
 
     // The right bumper, read the same way: the Library, ring on its first tile.
     await tap(5);
@@ -252,6 +255,57 @@ test.describe("console home, library and game", () => {
     await bridge.emit("pad://state", frame([]));
     await page.waitForTimeout(160);
     expect((await place(page)).row).toBeGreaterThan(1);
+
+    errors.assertClean();
+  });
+
+  test("the in-game overlay opens over the Console, owns the pad, and tells the desktop app when it closes", async ({ page, request }) => {
+    test.setTimeout(60_000);
+    const errors = watchConsole(page);
+    const { bridge, games } = await asDesktop(page, request, 3);
+    const pad = await bootConsole(page);
+    await expectSurface(page, "home");
+    expect((await ring(page)).gameId).toBe(games[0].id);
+
+    // The overlay gesture was made while the Console itself has the focus: the
+    // desktop app asks the main window to draw the overlay in place.
+    const overlay = page.locator('[data-overlay-mode="in-app"]');
+    await expect(overlay).toHaveCount(0);
+    await bridge.emit("overlay://open", null);
+    await expect(overlay).toBeVisible();
+    await expect(overlay).toContainText("Ludex overlay");
+    // The ring is inside the panel, on one of its own targets.
+    await expect.poll(() => page.evaluate(() => document.activeElement?.hasAttribute("data-overlay-target") ?? false)).toBe(true);
+
+    // The pad drives the panel and nothing underneath: the Console stays on
+    // Home, no game starts, the power menu does not open.
+    for (const button of ["right", "down", "left", "up", "rb", "lb", "start"] as const) await pad.tap(button);
+    await expect(overlay).toBeVisible();
+    await expect(page.locator(".cx-root")).toHaveAttribute("data-cx-surface", "home");
+    expect(await page.evaluate(() => document.activeElement?.hasAttribute("data-overlay-target") ?? false), "the ring never left the panel").toBe(true);
+    expect(await bridge.callCount("launch_game")).toBe(0);
+    await expect(page.getByTestId("power-menu")).toHaveCount(0);
+    await expect(page.getByTestId("launch-plate")).toHaveCount(0);
+
+    // B closes it, the desktop app is told, and the ring is back on the tile.
+    const closesBefore = await bridge.callCount("close_overlay");
+    await pad.tap("b");
+    await expect(overlay).toHaveCount(0);
+    expect(await bridge.callCount("close_overlay")).toBe(closesBefore + 1);
+    await waitForRing(page);
+    expect((await ring(page)).gameId).toBe(games[0].id);
+
+    // The Console answers the pad again.
+    await step(page, pad, "right");
+    expect((await ring(page)).gameId).toBe(games[1].id);
+
+    // Closed from the desktop side (the gesture again): the panel leaves too.
+    await bridge.emit("overlay://open", null);
+    await expect(overlay).toBeVisible();
+    await bridge.emit("overlay://close", null);
+    await expect(overlay).toHaveCount(0);
+    await waitForRing(page);
+    expect((await ring(page)).gameId).toBe(games[1].id);
 
     errors.assertClean();
   });

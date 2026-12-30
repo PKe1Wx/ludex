@@ -647,7 +647,7 @@
   "Controller profile imported": "Профиль контроллера импортирован.",
   "Controller profile reset": "Сброс профиля контроллера",
   "Controller profile saved": "Профиль контроллера сохранен.",
-  "Controller triggers need Windows or Linux. Use the keyboard shortcut.": "Жесты контроллера доступны только в Windows и Linux. Используйте сочетание клавиш.",
+  "Controller triggers are not available on this platform. Use the keyboard shortcut.": "Жесты контроллера недоступны на этой платформе. Используйте сочетание клавиш.",
   "Controllers": "Контроллеры",
   "Controllers and Console mode": "Контроллеры и режим консоли",
   "Copied": "Скопировано",

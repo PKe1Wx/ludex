@@ -63,6 +63,16 @@ pub struct PadFrame {
     pub pads: Vec<PadSnapshot>,
 }
 
+impl PadFrame {
+    /// The pad belongs to no Ludex window: it is being used to play.
+    pub fn nobody() -> Self {
+        Self {
+            target: String::new(),
+            pads: Vec::new(),
+        }
+    }
+}
+
 /// Every button of the standard layout, in its W3C order.
 ///
 /// `gilrs` names the bumpers `LeftTrigger`/`RightTrigger` and the analog
@@ -191,13 +201,21 @@ const FOCUS_NO: u8 = 2;
 
 static MAIN_FOCUS: AtomicU8 = AtomicU8::new(FOCUS_UNKNOWN);
 
-/// Called from the window event hook: the main window gained or lost focus.
-pub fn note_window_focus(label: &str, focused: bool) {
-    if label == MAIN_LABEL {
-        MAIN_FOCUS.store(
-            if focused { FOCUS_YES } else { FOCUS_NO },
-            Ordering::Relaxed,
-        );
+/// Called from the window event hook: a window gained or lost the focus.
+///
+/// Losing it is published at once instead of on the listener's next turn: the
+/// thread may be asleep for most of a second, and for that long the main
+/// window would still believe the pad is its own while a game is being played.
+pub fn note_window_focus(app: &AppHandle, label: &str, focused: bool) {
+    if label != MAIN_LABEL {
+        return;
+    }
+    MAIN_FOCUS.store(
+        if focused { FOCUS_YES } else { FOCUS_NO },
+        Ordering::Relaxed,
+    );
+    if !focused {
+        let _ = app.emit(PAD_STATE_EVENT, PadFrame::nobody());
     }
 }
 
@@ -359,8 +377,10 @@ mod tests {
 
     #[test]
     fn a_hat_reported_as_axes_is_a_dpad() {
-        let mut raw = RawPad::default();
-        raw.dpad = (-1.0, 1.0);
+        let mut raw = RawPad {
+            dpad: (-1.0, 1.0),
+            ..RawPad::default()
+        };
         let (buttons, _) = standard_layout(&raw);
         assert_eq!(buttons[12], 1.0, "up");
         assert_eq!(buttons[13], 0.0, "down");
@@ -446,8 +466,10 @@ mod tests {
     #[test]
     fn a_held_back_frame_shortens_the_wait() {
         let idle = Duration::from_millis(750);
-        let mut feed = PadFeed::default();
-        feed.dirty = false;
+        let mut feed = PadFeed {
+            dirty: false,
+            ..PadFeed::default()
+        };
         assert_eq!(feed.wait_hint(idle), idle);
         feed.mark_dirty();
         feed.last_emit = Instant::now();

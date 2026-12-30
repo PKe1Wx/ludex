@@ -647,7 +647,7 @@
   "Controller profile imported": "Controller-Profil importiert",
   "Controller profile reset": "Controller-Profil zurückgesetzt",
   "Controller profile saved": "Controller-Profil gespeichert",
-  "Controller triggers need Windows or Linux. Use the keyboard shortcut.": "Controller-Gesten benötigen Windows oder Linux. Verwenden Sie die Tastenkombination.",
+  "Controller triggers are not available on this platform. Use the keyboard shortcut.": "Controller-Gesten sind auf dieser Plattform nicht verfügbar. Verwende das Tastenkürzel.",
   "Controllers": "Controller",
   "Controllers and Console mode": "Controller und Konsolenmodus",
   "Copied": "Kopiert",

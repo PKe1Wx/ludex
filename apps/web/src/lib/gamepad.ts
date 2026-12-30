@@ -29,7 +29,7 @@ import {
   type PadPress,
   type PadSelection,
 } from "@/lib/gamepad-core";
-import { connectedPads, nativeWindowBlurred, startNativePads } from "@/lib/native-pad";
+import { connectedPads, nativePadWithheld, startNativePads } from "@/lib/native-pad";
 
 /**
  * Gamepad navigation for the library and Big Picture (#137).
@@ -416,7 +416,7 @@ export function useGamepad(
       // Another window has the system focus (a game, the floating overlay):
       // the pad is being used there. Whatever is held when the focus comes
       // back was pressed for that window, so the loop primes again.
-      if (nativeWindowBlurred()) {
+      if (nativePadWithheld()) {
         if (primed) resetRepeatTracker(repeat);
         primed = false;
         return;

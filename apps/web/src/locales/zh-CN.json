@@ -647,7 +647,7 @@
   "Controller profile imported": "控制器配置文件已导入",
   "Controller profile reset": "控制器配置文件重置",
   "Controller profile saved": "控制器配置文件已保存",
-  "Controller triggers need Windows or Linux. Use the keyboard shortcut.": "控制器手势需要 Windows 或 Linux。请使用键盘快捷键。",
+  "Controller triggers are not available on this platform. Use the keyboard shortcut.": "此平台不支持控制器手势。请使用键盘快捷键。",
   "Controllers": "控制器",
   "Controllers and Console mode": "手柄与控制台模式",
   "Copied": "已复制",

@@ -647,7 +647,7 @@
   "Controller profile imported": "Perfil de controlador importado",
   "Controller profile reset": "Restablecimiento del perfil del controlador",
   "Controller profile saved": "Perfil del controlador guardado",
-  "Controller triggers need Windows or Linux. Use the keyboard shortcut.": "Los gestos del mando necesitan Windows o Linux. Usa el atajo de teclado.",
+  "Controller triggers are not available on this platform. Use the keyboard shortcut.": "Los gestos del mando no están disponibles en esta plataforma. Usa el atajo de teclado.",
   "Controllers": "Controladores",
   "Controllers and Console mode": "Mandos y modo Consola",
   "Copied": "Copiado",

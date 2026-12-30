@@ -234,7 +234,7 @@ pub struct AttemptPlan {
 
 /// The plan for attempt `index` (0-based) of a watched launch.
 pub fn attempt_plan(index: u32) -> AttemptPlan {
-    let tree_turn = index % TREE_REFRESH_ATTEMPTS == 0;
+    let tree_turn = index.is_multiple_of(TREE_REFRESH_ATTEMPTS);
     AttemptPlan {
         refresh_tree: tree_turn,
         include_descendants: tree_turn,

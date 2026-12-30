@@ -647,7 +647,7 @@
   "Controller profile imported": "Denetleyici profili içe aktarıldı",
   "Controller profile reset": "Denetleyici profili sıfırlama",
   "Controller profile saved": "Denetleyici profili kaydedildi",
-  "Controller triggers need Windows or Linux. Use the keyboard shortcut.": "Denetleyici hareketleri Windows veya Linux gerektirir. Klavye kısayolunu kullanın.",
+  "Controller triggers are not available on this platform. Use the keyboard shortcut.": "Kumanda hareketleri bu platformda kullanılamıyor. Klavye kısayolunu kullanın.",
   "Controllers": "Kontrolörler",
   "Controllers and Console mode": "Kumandalar ve Konsol modu",
   "Copied": "Kopyalandı",

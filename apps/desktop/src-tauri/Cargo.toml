@@ -126,6 +126,18 @@ objc2-local-authentication = { version = "0.3", default-features = false, featur
   "block2",
 ] }
 block2 = "0.6"
+# In-game overlay on macOS: which application is in front (to hand the focus
+# back when the overlay closes) and the overlay window's level and Spaces
+# behaviour. Already in the lock graph through tao; only the classes used are
+# enabled.
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+  "std",
+  "libc",
+  "NSResponder",
+  "NSWindow",
+  "NSRunningApplication",
+  "NSWorkspace",
+] }
 
 # Native gamepad listener (#144). `gilrs` reads controllers directly, so the
 # overlay can open while a game owns the focus and Ludex's own web views get
