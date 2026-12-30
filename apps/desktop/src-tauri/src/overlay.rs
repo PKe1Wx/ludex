@@ -29,8 +29,10 @@ use crate::state::AppState;
 
 pub mod detector;
 
-#[cfg(any(target_os = "windows", target_os = "linux"))]
+#[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
 mod global_listener;
+#[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
+pub mod pad_feed;
 
 /// Window label of the floating overlay. Also listed in `capabilities/default.json`.
 pub const OVERLAY_LABEL: &str = "overlay";
