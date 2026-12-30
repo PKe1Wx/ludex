@@ -228,6 +228,14 @@ test.describe("console home, library and game", () => {
     await bridge.emit("pad://state", frame([]));
     await page.waitForTimeout(160);
 
+    // Home has nothing to page, so the triggers are not dead there: they act
+    // as the bumpers next to them. Right trigger: the next tab. The Library
+    // pages with its triggers, so the left bumper is the way back.
+    await tap(7);
+    await expectSurface(page, "library");
+    await tap(4);
+    await expectSurface(page, "home");
+
     // The right bumper, read the same way: the Library, ring on its first tile.
     await tap(5);
     await expectSurface(page, "library");
